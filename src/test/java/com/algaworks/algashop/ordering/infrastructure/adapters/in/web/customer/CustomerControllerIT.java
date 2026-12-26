@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
+import javax.print.attribute.standard.Media;
 import java.util.UUID;
 
 public class CustomerControllerIT extends AbstractPresentationIT {
@@ -42,8 +43,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
     public void shouldCreateCustomer() {
         String json = AlgaShopResourceUtils.readContent("json/create-customer.json");
 
-        UUID createdCustomerId = RestAssured
-            .given()
+        UUID createdCustomerId = givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
@@ -62,8 +62,7 @@ public class CustomerControllerIT extends AbstractPresentationIT {
 
     @Test
     public void shouldArchiveCustomer() {
-        RestAssured
-            .given()
+        givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
             .when()
                 .delete("/api/v1/customers/{customerId}", validCustomerId)
@@ -73,5 +72,20 @@ public class CustomerControllerIT extends AbstractPresentationIT {
 
         Assertions.assertThat(customerRepository.existsById(validCustomerId)).isTrue();
         Assertions.assertThat(customerRepository.findById(validCustomerId).orElseThrow().getArchived()).isTrue();
+    }
+
+    @Test
+    public void shouldRetornoCustomerNoAuthenticated() {
+        String json = AlgaShopResourceUtils.readContent("json/create-customer.json");
+
+        givenAuthenticationWithNoScopeToken()
+                    .accept(MediaType.APPLICATION_JSON_VALUE)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .body(json)
+                .when()
+                    .post("/api/v1/customers")
+                .then()
+                    .assertThat()
+                    .statusCode(HttpStatus.FORBIDDEN.value());
     }
 }

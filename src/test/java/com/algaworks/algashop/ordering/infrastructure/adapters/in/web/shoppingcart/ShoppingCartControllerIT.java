@@ -4,6 +4,7 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.AbstractPr
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.customer.CustomerPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
+import com.algaworks.algashop.ordering.utils.MockJwtDecorderFactory;
 import io.restassured.RestAssured;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.UUID;
 
@@ -43,12 +45,11 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
         AbstractPresentationIT.stopMock();
     }
 
-   // @Test
+    @Test
     public void shouldCreateShoppingCart() {
         String json = AlgaShopResourceUtils.readContent("json/create-shopping-cart.json");
 
-        UUID createdShoppingCart = RestAssured
-            .given()
+        UUID createdShoppingCart = givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
@@ -65,12 +66,11 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
         Assertions.assertThat(shoppingCartRepository.existsById(createdShoppingCart)).isTrue();
     }
 
-   // @Test
+    @Test
     public void shouldAddProductToShoppingCart() {
         String json = AlgaShopResourceUtils.readContent("json/add-product-to-shopping-cart.json");
 
-        RestAssured
-            .given()
+        givenAuthenticated()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)

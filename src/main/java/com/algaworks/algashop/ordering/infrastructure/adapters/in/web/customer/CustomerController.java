@@ -4,10 +4,13 @@ import com.algaworks.algashop.ordering.core.ports.in.customer.*;
 import com.algaworks.algashop.ordering.core.ports.in.shoppingcart.ShoppingCartOutput;
 import com.algaworks.algashop.ordering.core.ports.in.shoppingcart.ForQueryingShoppingCarts;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.PageModel;
+import com.algaworks.algashop.ordering.infrastructure.config.security.SecurityAnnotations;
+import com.algaworks.algashop.ordering.infrastructure.config.security.SecurityAnnotations.CanWriteCustomers;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -26,6 +29,7 @@ public class CustomerController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @CanWriteCustomers
     public CustomerOutput create(@RequestBody @Valid CustomerInput input, HttpServletResponse httpServletResponse) {
         UUID customerId = forManagingCustomers.create(input);
 
@@ -58,6 +62,7 @@ public class CustomerController {
     }
 
     @DeleteMapping("/{customerId}")
+    @CanWriteCustomers
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID customerId) {
         forManagingCustomers.archive(customerId);
